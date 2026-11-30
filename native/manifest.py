@@ -24,4 +24,10 @@ app = """
 """
 assert s.count("</application>") == 1
 s = s.replace("</application>", app + "</application>")
+s = s.replace("</manifest>", '<uses-permission android:name="com.google.android.gms.permission.ACTIVITY_RECOGNITION"/></manifest>')
 open(p, "w", encoding="utf-8").write(s)
+# مكتبة التعرف على النشاط (عشان خطوات العربية ما تتحسبش)
+g = p.replace("src/main/AndroidManifest.xml", "build.gradle")
+assert g != p
+with open(g, "a", encoding="utf-8") as f:
+    f.write("\ndependencies { implementation 'com.google.android.gms:play-services-location:21.0.1' }\n")

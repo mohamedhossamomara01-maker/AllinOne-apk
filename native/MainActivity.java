@@ -3,6 +3,7 @@ package com.allinone.app;
 import android.Manifest;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.media.AudioAttributes;
 import android.net.Uri;
@@ -32,7 +33,25 @@ public class MainActivity extends BridgeActivity {
                 nm.createNotificationChannel(ch);
             }
         } catch (Exception e) { }
+        saveGo(getIntent());
         askPermissions();
+    }
+
+    @Override
+    public void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        saveGo(intent);
+    }
+
+    // الدوس على إشعار الخطوات: بنسيب الوجهة لصفحة التطبيق تقراها
+    private void saveGo(Intent i) {
+        try {
+            if (i == null || (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
+            String go = i.getStringExtra("go");
+            if (go == null) return;
+            getSharedPreferences("CapacitorStorage", MODE_PRIVATE).edit().putString("nav_go", go + "|" + System.currentTimeMillis()).apply();
+            i.removeExtra("go");
+        } catch (Exception e) { }
     }
 
     // أول ما التطبيق يفتح: إذن الإشعارات وإذن النشاط البدني (للخطوات)
